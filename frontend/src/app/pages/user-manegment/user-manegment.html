@@ -1,0 +1,137 @@
+<div class="users-management-container">
+  
+  <!-- Navigation Header -->
+  <div class="management-header-row">
+    <a routerLink="/dashboard" class="btn-back">
+      <i class="fa-solid" [class.fa-arrow-left]="langService.currentLang === 'en'" [class.fa-arrow-right]="langService.currentLang === 'ar'"></i>
+      <span>{{ langService.translate('mgmt.backToDashboard') }}</span>
+    </a>
+    <div class="header-title">
+      <h1>{{ langService.translate('mgmt.userTitle') }}</h1>
+      <p>{{ langService.translate('mgmt.userSubtitle') }}</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>{{ langService.translate('mgmt.loadingUsers') }}</p>
+  </div>
+
+  <!-- Loaded State -->
+  <div *ngIf="!isLoading">
+
+    <!-- Empty State -->
+    <div *ngIf="users.length === 0" class="empty-state" style="padding: 4rem 2rem; text-align: center; border: 1px dashed var(--card-border); border-radius: var(--radius-lg); margin-top: 1rem;">
+      <i class="fa-solid fa-users-slash" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+      <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-main);">{{ langService.translate('mgmt.noUsersTitle') }}</h3>
+      <p style="color: var(--text-muted);">{{ langService.translate('mgmt.noUsersSubtitle') }}</p>
+    </div>
+
+    <!-- Loaded Table / Cards List -->
+    <div *ngIf="users.length > 0" class="users-content">
+    <div class="users-table-container">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>{{ langService.translate('mgmt.colUserInfo') }}</th>
+            <th>{{ langService.translate('mgmt.colContactDetails') }}</th>
+            <th>{{ langService.translate('mgmt.colAddress') }}</th>
+            <th>{{ langService.translate('mgmt.colRole') }}</th>
+            <th>{{ langService.translate('mgmt.colStatus') }}</th>
+            <th class="actions-header">{{ langService.translate('mgmt.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users" [class.user-blocked-row]="user.isBlocked">
+            <!-- User Avatar & Profile info -->
+            <td>
+              <div class="user-profile-cell">
+                <div class="avatar-circle" [class.avatar-admin]="user.role === 'admin'">
+                  {{ user.name.charAt(0) | uppercase }}
+                </div>
+                <div class="profile-details">
+                  <span class="user-name">{{ user.name }}</span>
+                  <span class="user-email"><i class="fa-solid fa-envelope"></i> {{ user.email }}</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Contact Details -->
+            <td>
+              <div class="contact-cell">
+                <span *ngIf="user.phoneNumber" class="phone-tag">
+                  <i class="fa-solid fa-phone"></i> {{ user.phoneNumber }}
+                </span>
+                <span *ngIf="!user.phoneNumber" class="no-data-tag">{{ langService.translate('mgmt.noPhone') }}</span>
+              </div>
+            </td>
+
+            <!-- Address Column -->
+            <td>
+              <div class="address-cell">
+                <span *ngIf="user.address?.street || user.address?.city || user.address?.country" class="address-tag">
+                  <i class="fa-solid fa-map-pin"></i> 
+                  {{ user.address?.street || '' }} 
+                  {{ user.address?.city ? (', ' + user.address?.city) : '' }}
+                  {{ user.address?.country ? (', ' + user.address?.country) : '' }}
+                </span>
+                <span *ngIf="!user.address?.street && !user.address?.city && !user.address?.country" class="no-data-tag">
+                  {{ langService.translate('mgmt.noAddress') }}
+                </span>
+              </div>
+            </td>
+
+            <!-- Role Badge -->
+            <td>
+              <span class="role-badge" [class.badge-admin]="user.role === 'admin'" [class.badge-customer]="user.role !== 'admin'">
+                <i class="fa-solid" [class.fa-shield-halved]="user.role === 'admin'" [class.fa-user]="user.role !== 'admin'"></i>
+                {{ user.role === 'admin' ? langService.translate('mgmt.roleAdmin') : langService.translate('mgmt.roleCustomer') }}
+              </span>
+            </td>
+
+            <!-- Block Status Badge -->
+            <td>
+              <span class="status-badge" [class.badge-blocked]="user.isBlocked" [class.badge-active]="!user.isBlocked">
+                <i class="fa-solid" [class.fa-ban]="user.isBlocked" [class.fa-circle-check]="!user.isBlocked"></i>
+                {{ user.isBlocked ? langService.translate('mgmt.statusBlocked') : langService.translate('mgmt.statusActive') }}
+              </span>
+            </td>
+
+            <!-- Action buttons -->
+            <td>
+              <div class="user-actions">
+                <!-- Toggle Block State button -->
+                <button 
+                  type="button" 
+                  [disabled]="user.role === 'admin'" 
+                  (click)="toggleBlock(user)"
+                  class="btn-action" 
+                  [class.btn-block]="!user.isBlocked" 
+                  [class.btn-unblock]="user.isBlocked"
+                  title="Toggle Block status"
+                >
+                  <i class="fa-solid" [class.fa-ban]="!user.isBlocked" [class.fa-circle-check]="user.isBlocked"></i>
+                  <span>{{ user.isBlocked ? langService.translate('mgmt.unblock') : langService.translate('mgmt.block') }}</span>
+                </button>
+
+                <!-- Toggle Role admin/customer button -->
+                <button 
+                  type="button" 
+                  (click)="toggleRole(user)"
+                  class="btn-action btn-role"
+                  [class.btn-promote]="user.role !== 'admin'"
+                  [class.btn-demote]="user.role === 'admin'"
+                  title="Toggle Administrator level privileges"
+                >
+                  <i class="fa-solid" [class.fa-arrow-up-right-dots]="user.role !== 'admin'" [class.fa-user-slash]="user.role === 'admin'"></i>
+                  <span>{{ user.role === 'admin' ? langService.translate('mgmt.downgrade') : langService.translate('mgmt.promote') }}</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

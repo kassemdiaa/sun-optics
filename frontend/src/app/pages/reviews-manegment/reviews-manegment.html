@@ -1,0 +1,111 @@
+<div class="reviews-management-container">
+  
+  <!-- Navigation Header -->
+  <div class="management-header-row">
+    <a routerLink="/dashboard" class="btn-back">
+      <i class="fa-solid" [class.fa-arrow-left]="langService.currentLang === 'en'" [class.fa-arrow-right]="langService.currentLang === 'ar'"></i>
+      <span>{{ langService.translate('mgmt.backToDashboard') }}</span>
+    </a>
+    <div class="header-title">
+      <h1>{{ langService.translate('mgmt.reviewsTitle') }}</h1>
+      <p>{{ langService.translate('mgmt.reviewsSubtitle') }}</p>
+    </div>
+  </div>
+
+  <div class="moderation-sections">
+    
+    <!-- Pending Approvals section -->
+    <div class="moderation-panel pending-panel">
+      <div class="panel-header">
+        <h2>
+          <i class="fa-solid fa-circle-exclamation text-warning"></i>
+          <span>{{ langService.translate('mgmt.pendingApprovals') }}</span>
+          <span *ngIf="pendingReviews.length > 0" class="panel-count badge-warning">{{ pendingReviews.length }}</span>
+        </h2>
+        <p>{{ langService.translate('mgmt.pendingSubtitle') }}</p>
+      </div>
+
+      <div *ngIf="pendingReviews.length === 0" class="empty-moderation-state">
+        <i class="fa-solid fa-circle-check"></i>
+        <p>{{ langService.translate('mgmt.noPending') }}</p>
+      </div>
+
+      <div *ngIf="pendingReviews.length > 0" class="reviews-list">
+        <div *ngFor="let item of pendingReviews" class="review-card card-pending">
+          <div class="card-top">
+            <div class="reviewer-info">
+              <span class="reviewer-avatar">{{ item.user.name.charAt(0) | uppercase }}</span>
+              <div class="reviewer-meta">
+                <span class="reviewer-name">{{ item.user.name }}</span>
+                <span class="reviewer-email">{{ item.user.email }}</span>
+              </div>
+            </div>
+            <span class="review-date">{{ item.createdAt | date:'shortDate' }}</span>
+          </div>
+          
+          <div class="review-comment">
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <p>{{ item.comment }}</p>
+          </div>
+
+          <div class="card-actions">
+            <button type="button" (click)="acceptReview(item._id!)" class="btn btn-approve">
+              <i class="fa-solid fa-check"></i>
+              <span>{{ langService.translate('mgmt.approve') }}</span>
+            </button>
+            <button type="button" (click)="deleteReview(item._id!)" class="btn btn-reject">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>{{ langService.translate('mgmt.reject') }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Reviews Section -->
+    <div class="moderation-panel active-panel">
+      <div class="panel-header">
+        <h2>
+          <i class="fa-solid fa-comments text-success"></i>
+          <span>{{ langService.translate('mgmt.liveFeedback') }}</span>
+          <span *ngIf="acceptedReviews.length > 0" class="panel-count badge-success">{{ acceptedReviews.length }}</span>
+        </h2>
+        <p>{{ langService.translate('mgmt.liveSubtitle') }}</p>
+      </div>
+
+      <div *ngIf="acceptedReviews.length === 0" class="empty-moderation-state">
+        <i class="fa-solid fa-comment-slash"></i>
+        <p>{{ langService.translate('mgmt.noLive') }}</p>
+      </div>
+
+      <div *ngIf="acceptedReviews.length > 0" class="reviews-list">
+        <div *ngFor="let item of acceptedReviews" class="review-card card-active">
+          <div class="card-top">
+            <div class="reviewer-info">
+              <span class="reviewer-avatar avatar-active">{{ item.user.name.charAt(0) | uppercase }}</span>
+              <div class="reviewer-meta">
+                <span class="reviewer-name">{{ item.user.name }}</span>
+                <span class="reviewer-email">{{ item.user.email }}</span>
+              </div>
+            </div>
+            <span class="review-date">{{ item.createdAt | date:'shortDate' }}</span>
+          </div>
+
+          <div class="review-comment">
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <p>{{ item.comment }}</p>
+          </div>
+
+          <div class="card-actions">
+            <button type="button" (click)="deleteReview(item._id!)" class="btn btn-delete-live">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>{{ langService.translate('mgmt.deleteFromLive') }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

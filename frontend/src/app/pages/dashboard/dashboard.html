@@ -1,0 +1,226 @@
+<div class="dashboard-container">
+  
+  <div class="dashboard-header">
+    <h1>{{ langService.translate('dash.title') }}</h1>
+    <p>{{ langService.translate('dash.subtitle') }}</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="!statistics" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>Loading dashboard metrics...</p>
+  </div>
+
+  <!-- Loaded state -->
+  <div *ngIf="statistics" class="dashboard-content">
+    
+    <!-- Statistics Grid Cards -->
+    <div class="stats-grid">
+      
+      <!-- Users Box -->
+      <div class="stat-card stat-users clickable-card" routerLink="/user-manegment">
+        <div class="stat-icon">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ langService.translate('dash.totalUsers') }}</span>
+          <h3>{{ statistics.numberOfUsers }}</h3>
+        </div>
+      </div>
+
+      <!-- Products Box -->
+      <div class="stat-card stat-products clickable-card" routerLink="/products-manegment">
+        <div class="stat-icon">
+          <i class="fa-solid fa-box"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ langService.translate('dash.productsInShop') }}</span>
+          <h3>{{ statistics.numberOfProducts }}</h3>
+        </div>
+      </div>
+
+      <!-- Categories Box -->
+      <div class="stat-card stat-categories clickable-card" routerLink="/category-manegment">
+        <div class="stat-icon">
+          <i class="fa-solid fa-tags"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ langService.translate('dash.categories') }}</span>
+          <h3>{{ statistics.numberOfCategories }}</h3>
+        </div>
+      </div>
+
+      <!-- Orders Box -->
+      <div class="stat-card stat-orders clickable-card" routerLink="/orders-manegment">
+        <div class="stat-icon">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ langService.translate('dash.ordersPlaced') }}</span>
+          <h3>{{ statistics.numberOfOrders }}</h3>
+        </div>
+      </div>
+
+      <!-- Reviews Box -->
+      <div class="stat-card stat-reviews clickable-card" routerLink="/reviews-manegment">
+        <div class="stat-icon">
+          <i class="fa-solid fa-comments"></i>
+        </div>
+        <div class="stat-details">
+          <span class="stat-title">{{ langService.translate('dash.customerReviews') }}</span>
+          <h3>{{ statistics.numberOfReviews }}</h3>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Toggle Best Sellers & Revenue Row -->
+    <div class="dashboard-actions-row">
+      <button 
+        type="button" 
+        (click)="showBestSellers = !showBestSellers" 
+        class="btn" 
+        [class.btn-secondary]="showBestSellers"
+        [class.btn-primary]="!showBestSellers"
+      >
+        <i class="fa-solid" [class.fa-eye-slash]="showBestSellers" [class.fa-fire-flame-simple]="!showBestSellers"></i>
+        <span>{{ showBestSellers ? langService.translate('dash.hideBestSellers') : langService.translate('dash.showTopBestSellers') }}</span>
+      </button>
+
+      <div class="revenue-aside-display">
+        <div class="rev-icon">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </div>
+        <div class="rev-text">
+          <span class="rev-label">{{ langService.translate('dash.totalRevenue') }}</span>
+          <span class="rev-val">{{ statistics.totalRevenue | currency:'EGP ':'symbol':'1.0-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Store Tax & Shipping Rates Settings Section -->
+    <div class="settings-section">
+      <div class="settings-card">
+        <div class="settings-header">
+          <div class="settings-title">
+            <h2><i class="fa-solid fa-sliders"></i> {{ langService.translate('dash.settingsTitle') }}</h2>
+            <p>{{ langService.translate('dash.settingsSubtitle') }}</p>
+          </div>
+        </div>
+
+        <form (ngSubmit)="saveSettings()" class="settings-form">
+          <div class="settings-grid">
+            <div class="form-group">
+              <label for="taxRate">
+                <i class="fa-solid fa-percent"></i> {{ langService.translate('dash.taxRateLabel') }}
+              </label>
+
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  id="taxRate"
+                  name="taxRate"
+                  [(ngModel)]="taxRate"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  required
+                  [placeholder]="langService.translate('dash.taxPlaceholder')"
+                  class="form-input"
+                />
+                <span class="input-unit-badge">%</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="shippingPrice">
+                <i class="fa-solid fa-truck-fast"></i> {{ langService.translate('dash.shippingPriceLabel') }}
+              </label>
+
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  id="shippingPrice"
+                  name="shippingPrice"
+                  [(ngModel)]="shippingPrice"
+                  min="0"
+                  step="1"
+                  required
+                  [placeholder]="langService.translate('dash.shippingPlaceholder')"
+                  class="form-input"
+                />
+                <span class="input-unit-badge">{{ langService.translate('dash.egpUnit') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="settingsSuccessMessage" class="settings-alert alert-success">
+            <i class="fa-solid fa-circle-check"></i> {{ settingsSuccessMessage }}
+          </div>
+          <div *ngIf="settingsErrorMessage" class="settings-alert alert-danger">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ settingsErrorMessage }}
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-primary btn-save-settings" [disabled]="isSavingSettings">
+              <i class="fa-solid" [class.fa-spinner]="isSavingSettings" [class.fa-spin]="isSavingSettings" [class.fa-floppy-disk]="!isSavingSettings"></i>
+              <span>{{ isSavingSettings ? langService.translate('dash.saving') : langService.translate('dash.saveSettings') }}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Best Sellers Section -->
+    <div *ngIf="showBestSellers" class="bestsellers-section">
+      <div class="section-title">
+        <h2><i class="fa-solid fa-trophy"></i> {{ langService.translate('dash.bestSellingTitle') }}</h2>
+        <p>Top 5 products with highest sales quantities</p>
+      </div>
+
+      <!-- Empty State if no best sellers -->
+      <div *ngIf="bestSellers.length === 0" class="empty-bestsellers">
+        <p>No sales recorded yet to calculate best sellers.</p>
+      </div>
+
+      <!-- Grid of Best Selling Items -->
+      <div *ngIf="bestSellers.length > 0" class="bestsellers-grid">
+        <div *ngFor="let item of bestSellers; let i = index" class="bestseller-card">
+          <!-- Rank Badge -->
+          <div class="rank-badge" [ngClass]="'rank-' + (i + 1)">
+            #{{ i + 1 }}
+          </div>
+          
+          <!-- Product image -->
+          <div class="bestseller-img">
+            <img 
+              [src]="item.image ? 'http://localhost:3000/uploads/' + item.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
+              [alt]="item.name" 
+            />
+          </div>
+
+          <!-- Product Details -->
+          <div class="bestseller-info">
+            <span class="bestseller-brand">{{ item.brand }}</span>
+            <h3 class="bestseller-name">{{ item.name }}</h3>
+            
+            <div class="sales-meta">
+              <span class="sales-count"><i class="fa-solid fa-cart-shopping"></i> {{ item.totalSold }} Sold</span>
+              <span class="stock-count" [class.low-stock]="item.stockQuntity < 5">
+                <i class="fa-solid fa-cubes"></i> {{ item.stockQuntity }} in stock
+              </span>
+            </div>
+            
+            <div class="bestseller-footer">
+              <span class="price">{{ item.price | currency:'EGP ':'symbol':'1.0-2' }}</span>
+              <span class="category-tag">{{ item.category }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

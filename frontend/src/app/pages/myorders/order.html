@@ -1,0 +1,121 @@
+<div class="orders-container">
+  
+  <div class="orders-header">
+    <h1>{{ langService.translate('orders.title') }}</h1>
+    <p>{{ langService.translate('orders.subtitle') }}</p>
+  </div>
+
+  <!-- Loading State (if orders is undefined) -->
+  <div *ngIf="!orders" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>{{ langService.translate('orders.loading') }}</p>
+  </div>
+
+  <!-- Loaded state -->
+  <div *ngIf="orders" class="orders-content">
+    
+    <!-- No Orders -->
+    <div *ngIf="orders.length === 0" class="no-orders-state">
+      <div class="icon-wrapper">
+        <i class="fa-solid fa-receipt"></i>
+      </div>
+      <h2>{{ langService.translate('orders.emptyTitle') }}</h2>
+      <p>{{ langService.translate('orders.emptySubtitle') }}</p>
+      <a routerLink="/" class="btn btn-primary">{{ langService.translate('cart.startShopping') }}</a>
+    </div>
+
+    <!-- Active Orders List -->
+    <div *ngIf="orders.length > 0" class="orders-list">
+      <div *ngFor="let order of orders" class="order-card">
+        
+        <!-- Header Info -->
+        <div class="order-card-header">
+          <div class="order-meta-info">
+            <span class="order-date"><i class="fa-regular fa-calendar-days"></i> {{ order.createdAt | date:'mediumDate' }}</span>
+          </div>
+          
+          <div class="order-status-badge" [ngClass]="{
+            'status-pending': order.status === 'Pending',
+            'status-processing': order.status === 'Processing',
+            'status-shipped': order.status === 'Shipped',
+            'status-delivered': order.status === 'Delivered',
+            'status-cancelled': order.status === 'Cancelled'
+          }">
+            <i class="fa-solid" [ngClass]="{
+              'fa-clock': order.status === 'Pending',
+              'fa-gears': order.status === 'Processing',
+              'fa-truck-fast': order.status === 'Shipped',
+              'fa-circle-check': order.status === 'Delivered',
+              'fa-circle-xmark': order.status === 'Cancelled'
+            }"></i>
+            {{ langService.translate('status.' + (order.status | lowercase)) }}
+          </div>
+        </div>
+
+        <div class="order-card-body">
+          <!-- Items List -->
+          <div class="order-items-list">
+            <h4>{{ langService.translate('orders.items') }}</h4>
+            <div *ngFor="let item of order.orderItems" class="order-item-row">
+              <span class="item-name">{{ item.name }}</span>
+              <span class="item-qty-price">{{ item.quantity }}x @ {{ item.price | currency:'EGP ':'symbol':'1.0-2' }}</span>
+              <span class="item-total">{{ (item.price * item.quantity) | currency:'EGP ':'symbol':'1.0-2' }}</span>
+            </div>
+          </div>
+
+          <!-- Spacing divider -->
+          <div class="divider"></div>
+
+          <!-- Bottom Meta Details -->
+          <div class="order-details-grid">
+            <div class="details-col">
+              <h4>{{ langService.translate('orders.shippingDetails') }}</h4>
+              <p class="address-text">
+                {{ order.shippingAddress.street }}<br />
+                {{ order.shippingAddress.city }}, {{ order.shippingAddress.state }}<br />
+                {{ order.shippingAddress.country }} ({{ order.shippingAddress.postalCode }})
+              </p>
+              <p class="phone-text"><strong>{{ langService.translate('orders.phone') }}</strong> {{ order.phoneNumber }}</p>
+            </div>
+            
+            <div class="details-col">
+              <h4>{{ langService.translate('orders.paymentAndBilling') }}</h4>
+              <p class="payment-method"><strong>{{ langService.translate('orders.method') }}</strong> {{ order.paymentMethod ? order.paymentMethod : langService.translate('orderDetails.cod') }}</p>
+              
+              <div class="billing-summary">
+                <div class="bill-row">
+                  <span>{{ langService.translate('orders.subtotal') }}</span>
+                  <span>{{ order.itemsPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+                </div>
+                <div class="bill-row">
+                  <span>{{ langService.translate('orders.tax') }}</span>
+                  <span>{{ order.taxPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+                </div>
+                <div class="bill-row">
+                  <span>{{ langService.translate('orders.shipping') }}</span>
+                  <span *ngIf="!order.shippingPrice || order.shippingPrice === 0" class="free-shipping">{{ langService.translate('orders.free') }}</span>
+                  <span *ngIf="order.shippingPrice && order.shippingPrice > 0">{{ order.shippingPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+                </div>
+                <div class="bill-row total-bill">
+                  <span>{{ langService.translate('orders.totalPaid') }}</span>
+                  <span>{{ order.totalPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="card-footer-actions">
+            <a [routerLink]="['/order-details', order._id]" class="btn-view-details">
+              <span>{{ langService.translate('orders.viewDetails') }}</span>
+              <i class="fa-solid" [class.fa-angle-right]="langService.currentLang === 'en'" [class.fa-angle-left]="langService.currentLang === 'ar'"></i>
+            </a>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>

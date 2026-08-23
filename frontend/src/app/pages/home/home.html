@@ -1,0 +1,115 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <header class="hero-section">
+    <div class="hero-content">
+      <span class="badge-premium"><i class="fa-solid fa-glasses"></i> {{ langService.translate('hero.badge') }}</span>
+      <h1>{{ langService.translate('hero.title') }}</h1>
+      <p class="hero-subtitle">{{ langService.translate('hero.subtitle') }}</p>
+      <div class="hero-actions">
+        <a href="#catalog" class="btn btn-primary">{{ langService.translate('hero.shop') }} <i class="fa-solid" [ngClass]="langService.currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'"></i></a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img [src]="themeService.isDarkMode() ? 'assets/logo-dark.png' : 'assets/logo-light.png'" alt="Sun Optics Logo & Collection" style="border-radius: var(--radius-lg); max-height: 380px; object-fit: contain; padding: 1rem;" />
+    </div>
+  </header>
+
+  <!-- Catalog Section -->
+  <section id="catalog" class="catalog-section">
+
+    <!-- Search Bar -->
+    <div class="search-container">
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="text" 
+          name="searchQuery" 
+          [(ngModel)]="searchQuery" 
+          (input)="getProducts()" 
+          [placeholder]="langService.translate('hero.searchPlaceholder')" 
+          class="search-input"
+        />
+        <button *ngIf="searchQuery" (click)="searchQuery = ''; getProducts()" class="btn-clear-search" type="button">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Category Navbar -->
+    <div class="category-navbar">
+      <div class="category-scroll">
+        <button 
+          type="button"
+          (click)="selectCategory('')" 
+          [class.active]="selectedCategory === ''" 
+          class="category-nav-btn"
+        >
+          <i class="fa-solid fa-border-all"></i> {{ langService.translate('hero.allCollections') }}
+        </button>
+        
+        <button 
+          type="button"
+          *ngFor="let cat of categories" 
+          (click)="selectCategory(cat.name)" 
+          [class.active]="selectedCategory === cat.name" 
+          class="category-nav-btn"
+        >
+          {{ cat.name }}
+        </button>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>{{ langService.translate('hero.collectionTitle') }}</h2>
+        <p class="subtitle">{{ langService.translate('hero.collectionSubtitle') }}</p>
+      </div>
+      <div class="filter-bar">
+        <span class="product-count">{{ products.length }} {{ langService.translate('hero.availableProducts') }}</span>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="products.length === 0" class="empty-state">
+      <i class="fa-solid fa-box-open"></i>
+      <h3>{{ langService.translate('hero.noProductsTitle') }}</h3>
+      <p>{{ langService.translate('hero.noProductsDesc') }}</p>
+    </div>
+
+    <!-- Product Grid -->
+    <div *ngIf="products.length > 0" class="product-grid">
+      <div *ngFor="let product of products" class="product-card">
+        <!-- Stock Badge -->
+        <span *ngIf="product.stockQuntity === 0" class="badge badge-danger">{{ langService.translate('store.outOfStock') }}</span>
+        <span *ngIf="product.stockQuntity > 0 && product.stockQuntity < 5" class="badge badge-warning">{{ langService.translate('store.onlyLeft') }} {{ product.stockQuntity }} {{ langService.translate('store.leftSuffix') }}</span>
+        <span *ngIf="product.stockQuntity >= 5" class="badge badge-success">{{ langService.translate('store.inStock') }}</span>
+
+        <!-- Image Container -->
+        <div class="product-img-wrapper">
+          <img 
+            [src]="product.image ? 'http://localhost:3000/uploads/' + product.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
+            [alt]="product.name" 
+          />
+        </div>
+
+        <!-- Details -->
+        <div class="product-details">
+          <div class="product-meta">
+            <span class="product-brand"><i class="fa-solid fa-tags"></i> {{ product.brand }}</span>
+            <span class="product-category">{{ product.category }}</span>
+          </div>
+          <h3 class="product-name">{{ product.name }}</h3>
+          <p class="product-desc">{{ product.description }}</p>
+          
+          <div class="product-footer">
+            <span class="product-price">{{ product.price | currency:'EGP ':'symbol':'1.0-2' }}</span>
+            <a [routerLink]="['/product-details', product._id]" class="btn btn-secondary btn-sm">
+              <span>{{ langService.translate('store.viewDetails') }}</span>
+              <i class="fa-solid fa-eye"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

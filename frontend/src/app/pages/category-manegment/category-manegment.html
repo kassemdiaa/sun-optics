@@ -1,0 +1,185 @@
+<div class="category-management-container">
+  
+  <!-- Header Navigation -->
+  <div class="management-header-row">
+    <div class="navigation-link">
+      <a routerLink="/dashboard" class="btn-back">
+        <i class="fa-solid" [class.fa-arrow-left]="langService.currentLang === 'en'" [class.fa-arrow-right]="langService.currentLang === 'ar'"></i>
+        <span>{{ langService.translate('mgmt.backToDashboard') }}</span>
+      </a>
+    </div>
+    
+    <div class="header-main-info">
+      <div class="header-title">
+        <h1>{{ langService.translate('mgmt.categoryTitle') }}</h1>
+        <p>{{ langService.translate('mgmt.categorySubtitle') }}</p>
+      </div>
+      <button type="button" (click)="openAddModal()" class="btn btn-primary btn-add-category">
+        <i class="fa-solid fa-plus"></i>
+        <span>{{ langService.translate('mgmt.addCategory') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>{{ langService.translate('mgmt.loadingCategories') }}</p>
+  </div>
+
+  <!-- Loaded State -->
+  <div *ngIf="!isLoading">
+    
+    <!-- Empty State -->
+    <div *ngIf="categories.length === 0" class="empty-state" style="padding: 4rem 2rem; text-align: center; border: 1px dashed var(--card-border); border-radius: var(--radius-lg); margin-top: 1rem;">
+      <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+      <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-main);">{{ langService.translate('mgmt.noCategoriesTitle') }}</h3>
+      <p style="color: var(--text-muted);">{{ langService.translate('mgmt.noCategoriesSubtitle') }}</p>
+    </div>
+
+    <!-- Categories Table List -->
+    <div *ngIf="categories.length > 0" class="categories-content">
+    <div class="categories-table-container">
+      <table class="categories-table">
+        <thead>
+          <tr>
+            <th>{{ langService.translate('mgmt.colCategoryName') }}</th>
+            <th>{{ langService.translate('mgmt.colDescription') }}</th>
+            <th class="actions-header">{{ langService.translate('mgmt.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cat of categories">
+            <!-- Category Name Column -->
+            <td>
+              <div class="category-name-cell">
+                <span class="category-folder-icon"><i class="fa-solid fa-folder-open"></i></span>
+                <span class="category-title-text">{{ cat.name }}</span>
+              </div>
+            </td>
+
+            <!-- Description Column -->
+            <td>
+              <div class="description-cell">
+                <span class="description-text">{{ cat.description }}</span>
+              </div>
+            </td>
+
+            <!-- Actions buttons -->
+            <td>
+              <div class="category-actions">
+                <button 
+                  type="button" 
+                  (click)="openEditModal(cat)" 
+                  class="btn-action btn-edit" 
+                  title="Rename Category"
+                >
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>{{ langService.translate('mgmt.edit') }}</span>
+                </button>
+                <button 
+                  type="button" 
+                  (click)="deleteCategory(cat._id)" 
+                  class="btn-action btn-delete" 
+                  title="Delete Category"
+                >
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>{{ langService.translate('mgmt.delete') }}</span>
+                </button>
+              </div>
+            </td>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+  <!-- Add Category Modal Dialog -->
+  <div *ngIf="isAddModalOpen" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-plus"></i> {{ langService.translate('mgmt.addNewCategory') }}</h2>
+        <button type="button" (click)="closeAddModal()" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="createCategory()">
+          <div class="form-group">
+            <label for="newCategoryName">{{ langService.translate('mgmt.colCategoryName') }}</label>
+            <input 
+              id="newCategoryName"
+              type="text" 
+              name="categoryName" 
+              [(ngModel)]="categoryName" 
+              required
+              class="form-input"
+              autoFocus
+            />
+          </div>
+          <div class="form-group">
+            <label for="newCategoryDescription">{{ langService.translate('mgmt.colDescription') }}</label>
+            <textarea 
+              id="newCategoryDescription"
+              name="categoryDescription" 
+              [(ngModel)]="categoryDescription" 
+              required
+              class="form-input form-textarea"
+              rows="3"
+            ></textarea>
+          </div>
+          <div *ngIf="errorMessage" class="modal-error-message">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="closeAddModal()" class="btn btn-secondary">{{ langService.translate('mgmt.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ langService.translate('mgmt.addCategory') }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Category Modal Dialog -->
+  <div *ngIf="isEditModalOpen" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-pen-to-square"></i> {{ langService.translate('mgmt.editCategory') }}</h2>
+        <button type="button" (click)="closeEditModal()" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveCategory()">
+          <div class="form-group">
+            <label for="editCategoryName">{{ langService.translate('mgmt.colCategoryName') }}</label>
+            <input 
+              id="editCategoryName"
+              type="text" 
+              name="categoryName" 
+              [(ngModel)]="categoryName" 
+              required
+              class="form-input"
+              autoFocus
+            />
+          </div>
+          <div class="form-group">
+            <label for="editCategoryDescription">{{ langService.translate('mgmt.colDescription') }}</label>
+            <textarea 
+              id="editCategoryDescription"
+              name="categoryDescription" 
+              [(ngModel)]="categoryDescription" 
+              required
+              class="form-input form-textarea"
+              rows="3"
+            ></textarea>
+          </div>
+          <div *ngIf="errorMessage" class="modal-error-message">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}
+          </div>
+          <div class="modal-footer">
+            <button type="button" (click)="closeEditModal()" class="btn btn-secondary">{{ langService.translate('mgmt.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ langService.translate('mgmt.saveChanges') }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>

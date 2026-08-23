@@ -1,0 +1,256 @@
+<div class="products-management-container">
+  
+  <!-- Header Navigation -->
+  <div class="management-header-row">
+    <div class="navigation-link">
+      <a routerLink="/dashboard" class="btn-back">
+        <i class="fa-solid" [class.fa-arrow-left]="langService.currentLang === 'en'" [class.fa-arrow-right]="langService.currentLang === 'ar'"></i>
+        <span>{{ langService.translate('mgmt.backToDashboard') }}</span>
+      </a>
+    </div>
+    
+    <div class="header-main-info">
+      <div class="header-title">
+        <h1>{{ langService.translate('mgmt.productTitle') }}</h1>
+        <p>{{ langService.translate('mgmt.productSubtitle') }}</p>
+      </div>
+      <button type="button" (click)="openAddModal()" class="btn btn-primary btn-add-product">
+        <i class="fa-solid fa-plus"></i>
+        <span>{{ langService.translate('mgmt.addProduct') }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>{{ langService.translate('mgmt.loadingProducts') }}</p>
+  </div>
+
+  <!-- Loaded State -->
+  <div *ngIf="!isLoading">
+
+    <!-- Empty State -->
+    <div *ngIf="productsList.length === 0" class="empty-state" style="padding: 4rem 2rem; text-align: center; border: 1px dashed var(--card-border); border-radius: var(--radius-lg); margin-top: 1rem;">
+      <i class="fa-solid fa-box-open" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+      <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-main);">{{ langService.translate('mgmt.noProductsTitle') }}</h3>
+      <p style="color: var(--text-muted);">{{ langService.translate('mgmt.noProductsSubtitle') }}</p>
+    </div>
+
+    <!-- Products List Table -->
+    <div *ngIf="productsList.length > 0" class="products-content">
+    <div class="products-table-container">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>{{ langService.translate('mgmt.colProduct') }}</th>
+            <th>{{ langService.translate('mgmt.colBrand') }}</th>
+            <th>{{ langService.translate('mgmt.colCategory') }}</th>
+            <th>{{ langService.translate('mgmt.colStock') }}</th>
+            <th>{{ langService.translate('mgmt.colPrice') }}</th>
+            <th class="actions-header">{{ langService.translate('mgmt.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let prod of productsList" [class.low-stock-row]="prod.stockQuntity < 5">
+            <!-- Product Info & Image -->
+            <td>
+              <div class="product-info-cell">
+                <img 
+                  [src]="prod.image ? 'http://localhost:3000/uploads/' + prod.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
+                  [alt]="prod.name" 
+                  class="product-thumb"
+                />
+                <div class="product-meta">
+                  <span class="product-title">{{ prod.name }}</span>
+                  <span class="product-desc-snippet">{{ prod.description.substring(0, 50) }}{{ prod.description.length > 50 ? '...' : '' }}</span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Brand -->
+            <td>
+              <span class="brand-text">{{ prod.brand }}</span>
+            </td>
+
+            <!-- Category -->
+            <td>
+              <span class="category-tag">{{ prod.category }}</span>
+            </td>
+
+            <!-- Stock -->
+            <td>
+              <span class="stock-badge" [class.badge-low-stock]="prod.stockQuntity < 5" [class.badge-in-stock]="prod.stockQuntity >= 5">
+                <i class="fa-solid" [class.fa-triangle-exclamation]="prod.stockQuntity < 5" [class.fa-circle-check]="prod.stockQuntity >= 5"></i>
+                {{ prod.stockQuntity }} {{ langService.translate('mgmt.units') }}
+              </span>
+            </td>
+
+            <!-- Price -->
+            <td>
+              <span class="price-text">{{ prod.price | currency:'EGP ':'symbol':'1.0-2' }}</span>
+            </td>
+
+            <!-- Action buttons -->
+            <td>
+              <div class="product-actions">
+                <button 
+                  type="button" 
+                  (click)="openEditModal(prod)" 
+                  class="btn-action btn-edit" 
+                  title="Modify Details"
+                >
+                  <i class="fa-solid fa-pen-to-square"></i>
+                  <span>{{ langService.translate('mgmt.edit') }}</span>
+                </button>
+                <button 
+                  type="button" 
+                  (click)="deleteProduct(prod._id)" 
+                  class="btn-action btn-delete" 
+                  title="Delete Product"
+                >
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>{{ langService.translate('mgmt.delete') }}</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+  <!-- Add Product Modal Overlay -->
+  <div *ngIf="isAddModalOpen" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-plus"></i> {{ langService.translate('mgmt.addNewProduct') }}</h2>
+        <button type="button" (click)="closeAddModal()" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="addNewProduct()">
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="addProductName">{{ langService.translate('mgmt.productTitleLabel') }}</label>
+              <input id="addProductName" type="text" name="productName" [(ngModel)]="productName" required class="form-input" />
+            </div>
+            <div class="form-group flex-1">
+              <label for="addProductBrand">{{ langService.translate('mgmt.brandLabel') }}</label>
+              <input id="addProductBrand" type="text" name="productBrand" [(ngModel)]="productBrand" required class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="addProductDescription">{{ langService.translate('mgmt.descriptionLabel') }}</label>
+            <textarea id="addProductDescription" name="productDescription" [(ngModel)]="productDescription" required class="form-input form-textarea" rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="addProductPrice">{{ langService.translate('mgmt.unitPriceLabel') }}</label>
+              <input id="addProductPrice" type="number" name="productPrice" [(ngModel)]="productPrice" min="0.1" step="0.01" required class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="addProductStock">{{ langService.translate('mgmt.stockQtyLabel') }}</label>
+              <input id="addProductStock" type="number" name="productStock" [(ngModel)]="productStock" min="0" required class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="addProductCategory">{{ langService.translate('mgmt.colCategory') }}</label>
+              <select id="addProductCategory" name="productCategory" [(ngModel)]="productCategory" required class="form-input form-select">
+                <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="addProductImage">{{ langService.translate('mgmt.displayImageLabel') }}</label>
+            <div class="file-upload-wrapper">
+              <input id="addProductImage" type="file" (change)="onFileSelected($event)" accept="image/*" class="file-input-hidden" />
+              <div class="file-upload-trigger">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>{{ selectedFile ? selectedFile.name : langService.translate('mgmt.chooseImage') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="errorMessage" class="modal-error-message">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeAddModal()" class="btn btn-secondary">{{ langService.translate('mgmt.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ langService.translate('mgmt.createProduct') }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Product Modal Overlay -->
+  <div *ngIf="isEditModalOpen" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-pen-to-square"></i> {{ langService.translate('mgmt.editProduct') }}</h2>
+        <button type="button" (click)="closeEditModal()" class="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="updateProduct()">
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="editProductName">{{ langService.translate('mgmt.productTitleLabel') }}</label>
+              <input id="editProductName" type="text" name="productName" [(ngModel)]="productName" required class="form-input" />
+            </div>
+            <div class="form-group flex-1">
+              <label for="editProductBrand">{{ langService.translate('mgmt.brandLabel') }}</label>
+              <input id="editProductBrand" type="text" name="productBrand" [(ngModel)]="productBrand" required class="form-input" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editProductDescription">{{ langService.translate('mgmt.descriptionLabel') }}</label>
+            <textarea id="editProductDescription" name="productDescription" [(ngModel)]="productDescription" required class="form-input form-textarea" rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editProductPrice">{{ langService.translate('mgmt.unitPriceLabel') }}</label>
+              <input id="editProductPrice" type="number" name="productPrice" [(ngModel)]="productPrice" min="0.1" step="0.01" required class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="editProductStock">{{ langService.translate('mgmt.stockQtyLabel') }}</label>
+              <input id="editProductStock" type="number" name="productStock" [(ngModel)]="productStock" min="0" required class="form-input" />
+            </div>
+            <div class="form-group">
+              <label for="editProductCategory">{{ langService.translate('mgmt.colCategory') }}</label>
+              <select id="editProductCategory" name="productCategory" [(ngModel)]="productCategory" required class="form-input form-select">
+                <option *ngFor="let cat of categories" [value]="cat.name">{{ cat.name }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editProductImage">{{ langService.translate('mgmt.replaceImage') }}</label>
+            <div class="file-upload-wrapper">
+              <input id="editProductImage" type="file" (change)="onFileSelected($event)" accept="image/*" class="file-input-hidden" />
+              <div class="file-upload-trigger">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>{{ selectedFile ? selectedFile.name : langService.translate('mgmt.retainImage') }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="errorMessage" class="modal-error-message">
+            <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeEditModal()" class="btn btn-secondary">{{ langService.translate('mgmt.cancel') }}</button>
+            <button type="submit" class="btn btn-primary">{{ langService.translate('mgmt.saveChanges') }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>

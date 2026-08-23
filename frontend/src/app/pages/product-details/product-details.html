@@ -1,0 +1,77 @@
+<div class="details-container">
+  <div *ngIf="product" class="product-layout">
+    <!-- Left Column: Product Image -->
+    <div class="product-gallery">
+      <a routerLink="/" class="back-link">
+        <i class="fa-solid" [class.fa-arrow-left]="langService.currentLang === 'en'" [class.fa-arrow-right]="langService.currentLang === 'ar'"></i> 
+        {{ langService.translate('details.backToShop') }}
+      </a>
+      <div class="image-showcase">
+        <img 
+          [src]="product.image ? 'http://localhost:3000/uploads/' + product.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&auto=format&fit=crop&q=80'" 
+          [alt]="product.name" 
+        />
+      </div>
+    </div>
+
+    <!-- Right Column: Product Info -->
+    <div class="product-info-panel">
+      <div class="meta-tags">
+        <span class="brand-tag"><i class="fa-solid fa-tags"></i> {{ product.brand }}</span>
+        <span class="category-tag">{{ product.category }}</span>
+      </div>
+
+      <h1 class="product-title">{{ product.name }}</h1>
+      
+      <div class="price-box">
+        <span class="price-amount">{{ product.price | currency:'EGP ':'symbol':'1.0-2' }}</span>
+        
+        <!-- Stock status badges -->
+        <span *ngIf="product.stockQuntity === 0" class="badge badge-danger">{{ langService.translate('details.outOfStock') }}</span>
+        <span *ngIf="product.stockQuntity > 0 && product.stockQuntity < 5" class="badge badge-warning">
+          {{ langService.translate('details.onlyLeft') }} {{ product.stockQuntity }} {{ langService.translate('details.leftSuffix') }}
+        </span>
+        <span *ngIf="product.stockQuntity >= 5" class="badge badge-success">{{ langService.translate('details.inStock') }}</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="description-section">
+        <h3>{{ langService.translate('details.description') }}</h3>
+        <p class="description-text">{{ product.description }}</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Action items -->
+      <div class="action-section">
+        <div *ngIf="product.stockQuntity > 0" class="purchase-controls">
+          <div class="quantity-selector">
+            <button type="button" (click)="quantity = quantity > 1 ? quantity - 1 : 1" class="qty-btn" [disabled]="quantity <= 1">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <span class="qty-value">{{ quantity }}</span>
+            <button type="button" (click)="quantity = quantity < product.stockQuntity ? quantity + 1 : product.stockQuntity" class="qty-btn" [disabled]="quantity >= product.stockQuntity">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+
+          <button (click)="addToCart()" class="btn btn-primary btn-add-cart">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>{{ langService.translate('details.addToCart') }}</span>
+          </button>
+        </div>
+        
+        <div *ngIf="product.stockQuntity === 0" class="disabled-controls">
+          <p class="notification"><i class="fa-solid fa-bell-slash"></i> {{ langService.translate('details.restocking') }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="!product" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>{{ langService.translate('details.loading') }}</p>
+  </div>
+</div>

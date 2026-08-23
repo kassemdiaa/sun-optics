@@ -1,0 +1,64 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="logo-icon" style="padding: 0; overflow: hidden; background: transparent;">
+        <img [src]="themeService.isDarkMode() ? 'assets/logo-dark.png' : 'assets/logo-light.png'" alt="Sun Optics Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-md);" />
+      </div>
+      <h2>Sun Optics</h2>
+      <p class="subtitle">{{ langService.translate('auth.loginSubtitle') }}</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger" style="padding: 0.8rem 1rem; border-radius: var(--radius-md); font-size: 0.9rem; margin-bottom: 1.5rem; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171;">
+      <i class="fa-solid fa-triangle-exclamation"></i> {{ errorMessage }}
+    </div>
+
+    <form (ngSubmit)="login()" #loginForm="ngForm" class="auth-form">
+      <div class="form-group">
+        <label for="email">{{ langService.translate('auth.email') }}</label>
+        <div class="input-wrapper">
+          <i class="fa-regular fa-envelope input-icon"></i>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            [placeholder]="langService.translate('ph.email')"
+            #emailInput="ngModel"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label for="password">{{ langService.translate('auth.password') }}</label>
+          <a routerLink="/forgot-password" style="font-size: 0.8rem; color: var(--primary); text-decoration: none;">{{ langService.translate('auth.forgotPassword') }}</a>
+        </div>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-key input-icon"></i>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+            [placeholder]="langService.translate('ph.password')"
+            #passwordInput="ngModel"
+          />
+          <button type="button" class="toggle-password-btn" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+            <i class="fa-solid" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" [disabled]="!loginForm.form.valid">
+        <span>{{ langService.translate('auth.signIn') }}</span>
+        <i class="fa-solid" [ngClass]="langService.currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'"></i>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>{{ langService.translate('auth.noAccount') }} <a routerLink="/register">{{ langService.translate('auth.signUpFree') }}</a></p>
+    </div>
+  </div>
+</div>

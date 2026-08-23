@@ -1,0 +1,71 @@
+<div class="reviews-container">
+  
+  <div class="reviews-header">
+    <h1>{{ langService.translate('reviews.title') }}</h1>
+    <p>{{ langService.translate('reviews.subtitle') }}</p>
+  </div>
+
+  <div class="reviews-layout">
+    
+    <!-- Left Column: Add Review Form -->
+    <div class="reviews-left-panel">
+      <div class="glass-card write-review-card">
+        <h2>{{ langService.translate('reviews.writeTitle') }}</h2>
+        <p>{{ langService.translate('reviews.writeSubtitle') }}</p>
+        
+        <form (ngSubmit)="addReview()" #reviewForm="ngForm" class="review-form">
+          <div class="form-group">
+            <label for="comment">{{ langService.translate('reviews.yourComment') }}</label>
+            <textarea 
+              id="comment" 
+              name="comment" 
+              [(ngModel)]="comment" 
+              required 
+              rows="4" 
+              [placeholder]="langService.translate('ph.comment')"
+            ></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary" [disabled]="!reviewForm.form.valid">
+            <span>{{ langService.translate('reviews.postReview') }}</span>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Reviews Feed -->
+    <div class="reviews-right-panel">
+      <div class="feed-section">
+        <div class="section-title">
+          <h2><i class="fa-regular fa-star"></i> {{ langService.translate('reviews.feedTitle') }} ({{ reviews.length }})</h2>
+        </div>
+
+        <!-- Empty state -->
+        <div *ngIf="reviews.length === 0" class="no-reviews-state">
+          <i class="fa-regular fa-circle-question"></i>
+          <p>{{ langService.translate('reviews.noReviews') }}</p>
+        </div>
+
+        <!-- Feed list -->
+        <div *ngIf="reviews.length > 0" class="reviews-feed-list">
+          <div *ngFor="let review of reviews" class="glass-card review-card">
+            
+            <div class="review-card-header">
+              <div class="reviewer-avatar">
+                <span>{{ review.user.name.charAt(0).toUpperCase() }}</span>
+              </div>
+              <div class="reviewer-meta">
+                <h3>{{ review.user.name }}</h3>
+                <span class="review-date"><i class="fa-regular fa-clock"></i> {{ review.createdAt | date:'mediumDate' }}</span>
+              </div>
+            </div>
+            
+            <p class="review-comment">{{ review.comment }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

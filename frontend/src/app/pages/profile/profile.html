@@ -1,0 +1,238 @@
+<div class="profile-container">
+  <!-- Loading state -->
+  <div *ngIf="!profile" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>Loading your profile details...</p>
+  </div>
+
+  <!-- Profile Content -->
+  <div *ngIf="profile" class="profile-layout">
+    
+    <!-- Left Column: User Summary Card -->
+    <div class="profile-sidebar">
+      <div class="user-avatar-card">
+        <div class="avatar-circle">
+          <span>{{ profile.name.charAt(0).toUpperCase() }}</span>
+        </div>
+        <h2>{{ profile.name }}</h2>
+        <span class="role-badge" [ngClass]="profile.role === 'admin' ? 'role-admin' : 'role-customer'">
+          <i class="fa-solid" [ngClass]="profile.role === 'admin' ? 'fa-user-shield' : 'fa-user'"></i>
+          {{ profile.role }}
+        </span>
+      </div>
+
+      <div class="sidebar-details">
+        <div class="info-row">
+          <span>Email Address</span>
+          <span class="info-val">{{ profile.email }}</span>
+        </div>
+        <div class="info-row">
+          <span>Account Status</span>
+          <span class="info-val status-active">
+            <i class="fa-solid fa-circle-check"></i> Active
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Edit Profile Form -->
+    <div class="profile-form-section">
+      <div class="section-header">
+        <h2>{{ langService.translate('profile.title') }}</h2>
+        <p>{{ langService.translate('profile.subtitle') }}</p>
+      </div>
+
+      <form (ngSubmit)="updateMyProfile()" #profileForm="ngForm" class="profile-form">
+        
+        <!-- Personal Info Group -->
+        <div class="form-group-section">
+          <h3><i class="fa-regular fa-id-card"></i> {{ langService.translate('auth.personalInfo') }}</h3>
+          
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="name">{{ langService.translate('auth.fullName') }}</label>
+              <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                [(ngModel)]="profile.name" 
+                required 
+                [placeholder]="langService.translate('ph.fullName')"
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="phoneNumber">{{ langService.translate('auth.phone') }}</label>
+              <input 
+                type="tel" 
+                id="phoneNumber" 
+                name="phoneNumber" 
+                [(ngModel)]="profile.phoneNumber" 
+                required 
+                [placeholder]="langService.translate('ph.phone')"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">{{ langService.translate('auth.email') }}</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              [(ngModel)]="profile.email" 
+              required 
+              [placeholder]="langService.translate('ph.email')"
+            />
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Address Group -->
+        <div class="form-group-section">
+          <h3><i class="fa-regular fa-map"></i> {{ langService.translate('auth.shippingAddress') }}</h3>
+          
+          <div class="form-group">
+            <label for="street">{{ langService.translate('auth.street') }}</label>
+            <input 
+              type="text" 
+              id="street" 
+              name="street" 
+              [(ngModel)]="profile.address.street" 
+              required 
+              [placeholder]="langService.translate('ph.street')"
+            />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="city">{{ langService.translate('auth.city') }}</label>
+              <input 
+                type="text" 
+                id="city" 
+                name="city" 
+                [(ngModel)]="profile.address.city" 
+                required 
+                [placeholder]="langService.translate('ph.city')"
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="state">{{ langService.translate('auth.state') }}</label>
+              <input 
+                type="text" 
+                id="state" 
+                name="state" 
+                [(ngModel)]="profile.address.state" 
+                required 
+                [placeholder]="langService.translate('ph.state')"
+              />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="postalCode">{{ langService.translate('auth.postalCode') }}</label>
+              <input 
+                type="text" 
+                id="postalCode" 
+                name="postalCode" 
+                [(ngModel)]="profile.address.postalCode" 
+                required 
+                [placeholder]="langService.translate('ph.postalCode')"
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="country">{{ langService.translate('auth.country') }}</label>
+              <input 
+                type="text" 
+                id="country" 
+                name="country" 
+                [(ngModel)]="profile.address.country" 
+                required 
+                [placeholder]="langService.translate('ph.country')"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-actions">
+          <button type="submit" class="btn btn-secondary" [disabled]="!profileForm.form.valid || isUpdating">
+            <i *ngIf="isUpdating" class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>{{ isUpdating ? langService.translate('profile.savingDetails') : langService.translate('profile.saveChanges') }}</span>
+            <i *ngIf="!isUpdating" class="fa-solid fa-cloud-arrow-up"></i>
+          </button>
+        </div>
+
+      </form>
+
+      <!-- Change Password Section -->
+      <div class="security-section">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-shield-halved"></i> {{ langService.translate('profile.securityTitle') }}</h2>
+          <p>{{ langService.translate('profile.securitySubtitle') }}</p>
+        </div>
+
+        <div *ngIf="passwordSuccessMsg" class="alert alert-success">
+          <i class="fa-solid fa-circle-check"></i> {{ passwordSuccessMsg }}
+        </div>
+
+        <div *ngIf="passwordErrorMsg" class="alert alert-danger">
+          <i class="fa-solid fa-triangle-exclamation"></i> {{ passwordErrorMsg }}
+        </div>
+
+        <form (ngSubmit)="resetPassword()" #passwordForm="ngForm" class="profile-form">
+          <div class="form-group">
+            <label for="oldPassword">{{ langService.translate('profile.currentPassword') }}</label>
+            <input 
+              type="password" 
+              id="oldPassword" 
+              name="oldPassword" 
+              [(ngModel)]="oldPassword" 
+              required 
+              [placeholder]="langService.translate('ph.currentPassword')"
+            />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="newPassword">{{ langService.translate('auth.newPassword') }}</label>
+              <input 
+                type="password" 
+                id="newPassword" 
+                name="newPassword" 
+                [(ngModel)]="newPassword" 
+                required 
+                [placeholder]="langService.translate('ph.newPassword')"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword">{{ langService.translate('auth.confirmPassword') }}</label>
+              <input 
+                type="password" 
+                id="confirmPassword" 
+                name="confirmPassword" 
+                [(ngModel)]="confirmPassword" 
+                required 
+                [placeholder]="langService.translate('ph.confirmPassword')"
+              />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-secondary" [disabled]="!passwordForm.form.valid || isResettingPassword">
+              <i *ngIf="isResettingPassword" class="fa-solid fa-circle-notch fa-spin"></i>
+              <span>{{ isResettingPassword ? langService.translate('profile.updatingPassword') : langService.translate('profile.updatePasswordBtn') }}</span>
+              <i *ngIf="!isResettingPassword" class="fa-solid fa-key"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,200 @@
+<div class="auth-container">
+  <div class="auth-card register-card">
+    <div class="auth-header">
+      <div class="logo-icon" style="padding: 0; overflow: hidden; background: transparent;">
+        <img [src]="themeService.isDarkMode() ? 'assets/logo-dark.png' : 'assets/logo-light.png'" alt="Sun Optics Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius-md);" />
+      </div>
+      <h2>{{ langService.translate('auth.joinTitle') }}</h2>
+      <p class="subtitle">{{ langService.translate('auth.joinSubtitle') }}</p>
+    </div>
+
+    <form (ngSubmit)="register()" #registerForm="ngForm" class="auth-form">
+      <div class="form-grid">
+        <!-- Left Column: Personal Info -->
+        <div class="form-section">
+          <h3><i class="fa-regular fa-user"></i> {{ langService.translate('auth.personalInfo') }}</h3>
+          
+          <div class="form-group">
+            <label for="name">{{ langService.translate('auth.fullName') }}</label>
+            <div class="input-wrapper">
+              <i class="fa-regular fa-user input-icon"></i>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                [(ngModel)]="name"
+                required
+                [placeholder]="langService.translate('ph.fullName')"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">{{ langService.translate('auth.email') }}</label>
+            <div class="input-wrapper">
+              <i class="fa-regular fa-envelope input-icon"></i>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                [(ngModel)]="email"
+                required
+                [placeholder]="langService.translate('ph.email')"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="phoneNumber">{{ langService.translate('auth.phone') }}</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-phone input-icon"></i>
+              <input
+                type="tel"
+                id="phoneNumber"
+                name="phoneNumber"
+                [(ngModel)]="phoneNumber"
+                required
+                [placeholder]="langService.translate('ph.phone')"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">{{ langService.translate('auth.password') }}</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-key input-icon"></i>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                [(ngModel)]="password"
+                required
+                [placeholder]="langService.translate('ph.password')"
+              />
+              <button type="button" class="toggle-password-btn" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                <i class="fa-solid" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">{{ langService.translate('auth.confirmPassword') }}</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                id="confirmPassword"
+                name="confirmPassword"
+                [(ngModel)]="confirmPassword"
+                required
+                [placeholder]="langService.translate('ph.confirmPassword')"
+              />
+              <button type="button" class="toggle-password-btn" (click)="toggleConfirmPassword()" [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'">
+                <i class="fa-solid" [ngClass]="showConfirmPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Shipping Address -->
+        <div class="form-section">
+          <h3><i class="fa-regular fa-map"></i> {{ langService.translate('auth.shippingAddress') }}</h3>
+
+          <div class="form-group">
+            <label for="street">{{ langService.translate('auth.street') }}</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-road input-icon"></i>
+              <input
+                type="text"
+                id="street"
+                name="street"
+                [(ngModel)]="address.street"
+                required
+                [placeholder]="langService.translate('ph.street')"
+              />
+            </div>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="city">{{ langService.translate('auth.city') }}</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-city input-icon"></i>
+                <input
+                  type="text"
+                  id="city"
+                  name="city"
+                  [(ngModel)]="address.city"
+                  required
+                  [placeholder]="langService.translate('ph.city')"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="state">{{ langService.translate('auth.state') }}</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-building-flag input-icon"></i>
+                <input
+                  type="text"
+                  id="state"
+                  name="state"
+                  [(ngModel)]="address.state"
+                  required
+                  [placeholder]="langService.translate('ph.state')"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="postalCode">{{ langService.translate('auth.postalCode') }}</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-mail-bulk input-icon"></i>
+                <input
+                  type="text"
+                  id="postalCode"
+                  name="postalCode"
+                  [(ngModel)]="address.postalCode"
+                  required
+                  [placeholder]="langService.translate('ph.postalCode')"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="country">{{ langService.translate('auth.country') }}</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-globe input-icon"></i>
+                <input
+                  type="text"
+                  id="country"
+                  name="country"
+                  [(ngModel)]="address.country"
+                  required
+                  [placeholder]="langService.translate('ph.country')"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="!registerForm.form.valid">
+        <span>{{ langService.translate('auth.createAccount') }}</span>
+        <i class="fa-solid" [ngClass]="langService.currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'"></i>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>
+        <span>{{ langService.translate('auth.alreadyHaveAccount') }}</span>
+        <a routerLink="/login" class="login-link-badge">
+          <span>{{ langService.translate('nav.login') }}</span>
+          <i class="fa-solid" [ngClass]="langService.currentLang === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'"></i>
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

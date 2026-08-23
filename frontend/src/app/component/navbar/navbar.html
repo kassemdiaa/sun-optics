@@ -1,0 +1,68 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <!-- Brand Logo -->
+    <a routerLink="/" class="nav-logo">
+      <span class="logo-text-sun">SUN</span>
+      <span class="logo-text-optics">OPTICS</span>
+    </a>
+
+    <!-- Nav Links -->
+    <div class="nav-links">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>{{ langService.translate('nav.home') }}</span>
+      </a>
+      
+      <a *ngIf="isLoggedIn()" routerLink="/cart" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span>{{ langService.translate('nav.cart') }}</span>
+      </a>
+      
+      <a *ngIf="isLoggedIn()" routerLink="/myorders" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-receipt"></i>
+        <span>{{ langService.translate('nav.myOrders') }}</span>
+      </a>
+      
+      <a routerLink="/reviews" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-comments"></i>
+        <span>{{ langService.translate('nav.reviews') }}</span>
+      </a>
+      
+      <a *ngIf="isAdmin()" routerLink="/dashboard" routerLinkActive="active" class="nav-item admin-item">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>{{ langService.translate('nav.dashboard') }}</span>
+      </a>
+
+      <a *ngIf="isLoggedIn()" routerLink="/profile" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-user"></i>
+        <span>{{ langService.translate('nav.profile') }}</span>
+      </a>
+    </div>
+
+    <!-- Auth Actions, Language & Theme Switchers -->
+    <div class="nav-actions">
+      <!-- Theme Toggle Button -->
+      <button (click)="themeService.toggleTheme()" class="btn btn-theme-toggle" [title]="themeService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+        <i class="fa-solid" [ngClass]="themeService.isDarkMode() ? 'fa-sun' : 'fa-moon'"></i>
+      </button>
+
+      <!-- Language Toggle Button -->
+      <button (click)="langService.toggleLanguage()" class="btn btn-lang-toggle" [title]="langService.currentLang === 'en' ? 'Switch to Arabic' : 'التحويل إلى الإنجليزية'">
+        <i class="fa-solid fa-globe"></i>
+        <span>{{ langService.translate('nav.langBtn') }}</span>
+      </button>
+
+      <ng-container *ngIf="!isLoggedIn(); else loggedInActions">
+        <a routerLink="/login" class="btn btn-login">{{ langService.translate('nav.login') }}</a>
+        <a routerLink="/register" class="btn btn-register">{{ langService.translate('nav.register') }}</a>
+      </ng-container>
+      
+      <ng-template #loggedInActions>
+        <button (click)="logout()" class="btn btn-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>{{ langService.translate('nav.logout') }}</span>
+        </button>
+      </ng-template>
+    </div>
+  </div>
+</nav>

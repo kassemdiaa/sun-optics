@@ -1,0 +1,233 @@
+<div class="cart-container">
+  <!-- Loading state -->
+  <div *ngIf="!cart" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>Loading your shopping cart...</p>
+  </div>
+
+  <!-- Loaded state -->
+  <div *ngIf="cart" class="cart-content">
+    
+    <!-- Empty Cart -->
+    <div *ngIf="cart.items.length === 0" class="empty-cart-state">
+      <div class="empty-icon-wrapper">
+        <i class="fa-solid fa-bag-shopping"></i>
+      </div>
+      <h2>{{ langService.translate('cart.emptyTitle') }}</h2>
+      <p>{{ langService.translate('cart.emptySubtitle') }}</p>
+      <a routerLink="/" class="btn btn-primary">{{ langService.translate('cart.startShopping') }}</a>
+    </div>
+
+    <!-- Active Cart Layout -->
+    <div *ngIf="cart.items.length > 0" class="cart-grid">
+      
+      <!-- Left Panel: Cart Items -->
+      <div class="cart-items-section">
+        <div class="cart-section-header">
+          <h2>{{ langService.translate('cart.title') }}</h2>
+          <span class="item-count">{{ cart.items.length }}</span>
+        </div>
+
+        <div class="cart-items-list">
+          <div *ngFor="let item of cart.items" class="cart-item-card">
+            <!-- Product Image -->
+            <div class="item-image">
+              <img 
+                [src]="item.product.image ? 'http://localhost:3000/uploads/' + item.product.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
+                [alt]="item.product.name" 
+              />
+            </div>
+
+            <!-- Product Details -->
+            <div class="item-info">
+              <span class="item-brand">{{ item.product.brand }}</span>
+              <h3 class="item-name">{{ item.product.name }}</h3>
+              <span class="item-unit-price">{{ item.product.price | currency:'EGP ':'symbol':'1.0-2' }}</span>
+            </div>
+
+            <!-- Controls (Quantity & Delete) -->
+            <div class="item-actions">
+              <div class="qty-selector">
+                <button type="button" (click)="decrementProductQuntity(item.product._id)" class="qty-btn">
+                  <i class="fa-solid fa-minus"></i>
+                </button>
+                <span class="qty-val">{{ item.quantity }}</span>
+                <button type="button" (click)="incrementProductQuntity(item.product._id)" class="qty-btn" [disabled]="item.quantity >= item.product.stockQuntity">
+                  <i class="fa-solid fa-plus"></i>
+                </button>
+              </div>
+
+              <button type="button" (click)="deleteProductFromCart(item.product._id)" class="btn-delete" title="Remove item">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Summary -->
+      <div class="cart-summary-section">
+        <h2>{{ langService.translate('cart.itemsSummary') }}</h2>
+        
+        <div class="summary-details">
+          <div class="summary-row">
+            <span>{{ langService.translate('cart.subtotal') }}</span>
+            <span>{{ cart.subtotal | currency:'EGP ':'symbol':'1.0-2' }}</span>
+          </div>
+          <div class="summary-row">
+            <span>{{ langService.translate('cart.tax') }}</span>
+            <span>{{ (cart.taxPrice || 0) | currency:'EGP ':'symbol':'1.0-2' }}</span>
+          </div>
+          <div class="summary-row">
+            <span>{{ langService.translate('cart.shipping') }}</span>
+            <span *ngIf="!cart.shippingPrice || cart.shippingPrice === 0" class="free-shipping">{{ langService.translate('cart.freeShipping') }}</span>
+            <span *ngIf="cart.shippingPrice && cart.shippingPrice > 0">{{ cart.shippingPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+          </div>
+          
+          <div class="divider"></div>
+          
+          <div class="summary-row total-row">
+            <span>{{ langService.translate('cart.total') }}</span>
+            <span class="total-amount">{{ cart.totalPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" (click)="showCheckoutForm = true" class="btn btn-primary btn-checkout">
+            <span>{{ langService.translate('cart.checkout') }}</span>
+            <i class="fa-solid fa-credit-card"></i>
+          </button>
+          
+          <button type="button" (click)="clearCart()" class="btn btn-clear-cart">
+            <i class="fa-solid fa-trash"></i>
+            <span>{{ langService.translate('cart.clearCart') }}</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Checkout Modal Overlay -->
+  <div *ngIf="showCheckoutForm" class="checkout-modal-overlay" (click)="showCheckoutForm = false">
+    <div class="checkout-modal-card" (click)="$event.stopPropagation()">
+      <button class="btn-close-modal" (click)="showCheckoutForm = false">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <h2>{{ langService.translate('checkout.title') }}</h2>
+      <p class="modal-subtitle">{{ langService.translate('checkout.subtitle') }}</p>
+      
+      <form (ngSubmit)="placeOrder()" #checkoutForm="ngForm" class="checkout-form">
+        <!-- Radio choices -->
+        <div class="shipping-choices">
+          <label class="choice-label" [class.active]="useDefaultInfo">
+            <input type="radio" name="useDefault" [value]="true" [(ngModel)]="useDefaultInfo" />
+            <div class="choice-content">
+              <span class="choice-title"><i class="fa-solid fa-address-card"></i> {{ langService.translate('checkout.useDefault') }}</span>
+              <span class="choice-desc">{{ langService.translate('checkout.useDefaultDesc') }}</span>
+            </div>
+          </label>
+          
+          <label class="choice-label" [class.active]="!useDefaultInfo">
+            <input type="radio" name="useDefault" [value]="false" [(ngModel)]="useDefaultInfo" />
+            <div class="choice-content">
+              <span class="choice-title"><i class="fa-solid fa-map-location-dot"></i> {{ langService.translate('checkout.enterNew') }}</span>
+              <span class="choice-desc">{{ langService.translate('checkout.enterNewDesc') }}</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Custom Details Form Fields -->
+        <div *ngIf="!useDefaultInfo" class="custom-details-section">
+          <div class="form-group">
+            <label for="customPhone">{{ langService.translate('checkout.phone') }}</label>
+            <input 
+              type="tel" 
+              id="customPhone" 
+              name="customPhone" 
+              [(ngModel)]="customPhone" 
+              required 
+              [placeholder]="langService.translate('ph.phone')" 
+            />
+          </div>
+          
+          <div class="form-group">
+            <label for="customStreet">{{ langService.translate('checkout.street') }}</label>
+            <input 
+              type="text" 
+              id="customStreet" 
+              name="customStreet" 
+              [(ngModel)]="customAddress.street" 
+              required 
+              [placeholder]="langService.translate('ph.street')" 
+            />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="customCity">{{ langService.translate('checkout.city') }}</label>
+              <input 
+                type="text" 
+                id="customCity" 
+                name="customCity" 
+                [(ngModel)]="customAddress.city" 
+                required 
+                [placeholder]="langService.translate('ph.city')" 
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="customState">{{ langService.translate('checkout.state') }}</label>
+              <input 
+                type="text" 
+                id="customState" 
+                name="customState" 
+                [(ngModel)]="customAddress.state" 
+                required 
+                [placeholder]="langService.translate('ph.state')" 
+              />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="customPostal">{{ langService.translate('checkout.postal') }}</label>
+              <input 
+                type="text" 
+                id="customPostal" 
+                name="customPostal" 
+                [(ngModel)]="customAddress.postalCode" 
+                required 
+                [placeholder]="langService.translate('ph.postalCode')" 
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="customCountry">{{ langService.translate('checkout.country') }}</label>
+              <input 
+                type="text" 
+                id="customCountry" 
+                name="customCountry" 
+                [(ngModel)]="customAddress.country" 
+                required 
+                [placeholder]="langService.translate('ph.country')" 
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button type="button" class="btn btn-clear-cart btn-cancel" (click)="showCheckoutForm = false" [disabled]="isPlacingOrder">
+            {{ langService.translate('checkout.cancel') }}
+          </button>
+          <button type="submit" class="btn btn-primary btn-submit-order" [disabled]="(!useDefaultInfo && !checkoutForm.form.valid) || isPlacingOrder">
+            <i *ngIf="isPlacingOrder" class="fa-solid fa-circle-notch fa-spin"></i>
+            <span>{{ isPlacingOrder ? langService.translate('checkout.processing') : langService.translate('checkout.confirmOrder') }}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

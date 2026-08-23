@@ -1,0 +1,134 @@
+<div class="orders-management-container">
+  
+  <!-- Navigation Header -->
+  <div class="management-header-row">
+    <a routerLink="/dashboard" class="btn-back">
+      <i class="fa-solid" [class.fa-arrow-left]="langService.currentLang === 'en'" [class.fa-arrow-right]="langService.currentLang === 'ar'"></i>
+      <span>{{ langService.translate('mgmt.backToDashboard') }}</span>
+    </a>
+    <div class="header-title">
+      <h1>{{ langService.translate('mgmt.orderTitle') }}</h1>
+      <p>{{ langService.translate('mgmt.orderSubtitle') }}</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <i class="fa-solid fa-circle-notch fa-spin"></i>
+    <p>{{ langService.translate('mgmt.loadingOrders') }}</p>
+  </div>
+
+  <!-- Loaded State -->
+  <div *ngIf="!isLoading">
+
+    <!-- Empty State -->
+    <div *ngIf="orders.length === 0" class="empty-state" style="padding: 4rem 2rem; text-align: center; border: 1px dashed var(--card-border); border-radius: var(--radius-lg); margin-top: 1rem;">
+      <i class="fa-solid fa-receipt" style="font-size: 2.5rem; color: var(--text-muted); margin-bottom: 1rem;"></i>
+      <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-main);">{{ langService.translate('mgmt.noOrdersTitle') }}</h3>
+      <p style="color: var(--text-muted);">{{ langService.translate('mgmt.noOrdersSubtitle') }}</p>
+    </div>
+
+    <!-- Loaded Orders Grid -->
+    <div *ngIf="orders.length > 0" class="orders-content">
+    <div class="orders-table-container">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>{{ langService.translate('mgmt.colOrderId') }}</th>
+            <th>{{ langService.translate('mgmt.colCustomer') }}</th>
+            <th>{{ langService.translate('mgmt.colItems') }}</th>
+            <th>{{ langService.translate('mgmt.colTotalAmount') }}</th>
+            <th>{{ langService.translate('mgmt.colPayment') }}</th>
+            <th>{{ langService.translate('mgmt.colStatus') }}</th>
+            <th class="actions-header">{{ langService.translate('mgmt.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders" [class.order-cancelled-row]="order.status === 'Cancelled'" [class.order-delivered-row]="order.status === 'Delivered'">
+            <!-- ID column linking to details -->
+            <td>
+              <a [routerLink]="['/order-details', order._id]" class="mono-id-link" title="Click to view detailed invoice">
+                #{{ order._id.substring(0, 10) }}...
+              </a>
+            </td>
+
+            <!-- User Info column -->
+            <td>
+              <div class="customer-info-cell">
+                <span class="cust-name">{{ order.user.name }}</span>
+                <span class="cust-email"><i class="fa-solid fa-envelope"></i> {{ order.user.email }}</span>
+                <span class="cust-phone"><i class="fa-solid fa-phone"></i> {{ order.phoneNumber }}</span>
+              </div>
+            </td>
+
+            <!-- Items Column -->
+            <td>
+              <div class="items-cell">
+                <div class="items-summary" [title]="getItemsList(order.orderItems)">
+                  <span class="items-count"><i class="fa-solid fa-cart-flatbed"></i> {{ order.orderItems.length }} {{ order.orderItems.length === 1 ? langService.translate('mgmt.itemSingular') : langService.translate('mgmt.itemPlural') }}</span>
+                </div>
+                <div class="items-mini-list">
+                  <span *ngFor="let item of order.orderItems" class="mini-item-tag">
+                    {{ item.name }} (x{{ item.quantity }})
+                  </span>
+                </div>
+              </div>
+            </td>
+
+            <!-- Price Column -->
+            <td>
+              <span class="price-val">{{ order.totalPrice | currency:'EGP ':'symbol':'1.0-2' }}</span>
+            </td>
+
+            <!-- Payment Column -->
+            <td>
+              <span class="payment-badge" [class.badge-cod]="order.paymentMethod === 'COD'" [class.badge-online]="order.paymentMethod !== 'COD'">
+                <i class="fa-solid" [class.fa-hand-holding-dollar]="order.paymentMethod === 'COD'" [class.fa-credit-card]="order.paymentMethod !== 'COD'"></i>
+                {{ order.paymentMethod ? order.paymentMethod : langService.translate('orderDetails.cod') }}
+              </span>
+            </td>
+
+            <!-- Status Dropdown Selector -->
+            <td>
+              <div class="status-select-wrapper">
+                <select 
+                  #statusSelect
+                  (change)="updateOrderStatus(order._id, statusSelect.value)"
+                  [value]="order.status"
+                  class="status-select-input"
+                  [ngClass]="'status-' + order.status.toLowerCase()"
+                >
+                  <option value="Pending">{{ langService.translate('status.pending') }}</option>
+                  <option value="Processing">{{ langService.translate('status.processing') }}</option>
+                  <option value="Shipped">{{ langService.translate('status.shipped') }}</option>
+                  <option value="Delivered">{{ langService.translate('status.delivered') }}</option>
+                  <option value="Cancelled">{{ langService.translate('status.cancelled') }}</option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-caret"></i>
+              </div>
+            </td>
+
+            <!-- Actions columns -->
+            <td>
+              <div class="order-actions">
+                <a [routerLink]="['/order-details', order._id]" class="btn-action btn-view" title="View Full Invoice Details">
+                  <i class="fa-solid fa-eye"></i>
+                  <span>{{ langService.translate('mgmt.invoice') }}</span>
+                </a>
+                <button 
+                  type="button" 
+                  (click)="deleteOrder(order._id)" 
+                  class="btn-action btn-delete" 
+                  title="Permanently Delete Order Record"
+                >
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>{{ langService.translate('mgmt.delete') }}</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
