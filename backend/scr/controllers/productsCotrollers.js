@@ -4,7 +4,7 @@ async function addProduct(req, res) {
     try {
         const data = { ...req.body }
         if (req.file) {
-            data.image = req.file.filename
+            data.image = req.file.path
         }
         const product = await productModel.create(data)
         res.status(201).json(product)
@@ -82,7 +82,7 @@ async function updateProduct(req, res) {
     try {
         const data = { ...req.body };
         if (req.file) {
-            data.image = req.file.filename;
+            data.image = req.file.path;
         }
         const product = await productModel.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
         if (!product) {

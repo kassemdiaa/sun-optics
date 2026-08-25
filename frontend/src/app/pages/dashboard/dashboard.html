@@ -194,7 +194,7 @@
           <!-- Product image -->
           <div class="bestseller-img">
             <img 
-              [src]="item.image ? 'http://localhost:3000/uploads/' + item.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
+              [src]="item.image ? item.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
               [alt]="item.name" 
             />
           </div>

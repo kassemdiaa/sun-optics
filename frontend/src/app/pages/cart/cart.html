@@ -33,7 +33,7 @@
             <!-- Product Image -->
             <div class="item-image">
               <img 
-                [src]="item.product.image ? 'http://localhost:3000/uploads/' + item.product.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
+                [src]="item.product.image ? item.product.image : 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&auto=format&fit=crop&q=60'" 
                 [alt]="item.product.name" 
               />
             </div>

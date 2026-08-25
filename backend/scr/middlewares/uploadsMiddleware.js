@@ -1,22 +1,23 @@
-const multer = require("multer")
-const fs = require("fs")
+const multer = require("multer");
+const cloudinary = require("cloudinary").v2;
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
-const uploadDir = "scr/uploads/"
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
-// Ensure the uploads directory exists
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true })
-}
+// Configure Multer Storage for Cloudinary
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: {
+    folder: "sun_optics_products",
+    allowed_formats: ["jpg", "jpeg", "png", "webp"]
+  }
+});
 
-const storage=multer.diskStorage({
-    destination:function(req,file,cb){
-        cb(null,uploadDir)
-    },
-    filename:function(req,file,cb){
-        cb(null,Date.now()+ "-" + file.originalname)
-    }
-})
+const upload = multer({ storage });
 
-const upload =multer({storage})
-
-module.exports=upload
+module.exports = upload;

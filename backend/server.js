@@ -23,7 +23,6 @@ app.use("/api/cart", cartRoutes)
 app.use("/api/profile", profileRoutes)
 app.use("/api/admin", adminRoutes)
 app.use("/api/reviews", reviewRoutes)
-app.use("/uploads", express.static("scr/uploads"))
 app.use("/assets", express.static("scr/assets"))
 
 connectdb()
