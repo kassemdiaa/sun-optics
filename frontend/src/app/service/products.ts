@@ -6,7 +6,7 @@ import { ProductModel, ProductsResponseModel } from '../models/productModel';
   providedIn: 'root',
 })
 export class Products {
-  private apiUrl='http://localhost:3000/api/products'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/products'
   constructor(private http:HttpClient){}
   getAllProducts(category?: string, search?: string) {
     let url = this.apiUrl;

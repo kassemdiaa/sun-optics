@@ -6,7 +6,7 @@ import { ProfileModel } from '../models/profileModel';
   providedIn: 'root',
 })
 export class ProfileService {
-  private apiUrl='http://localhost:3000/api/profile'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/profile'
   constructor(private http:HttpClient){}
   showProfile(){
     return this.http.get<ProfileModel>(this.apiUrl)

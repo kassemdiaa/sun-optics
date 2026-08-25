@@ -8,7 +8,7 @@ import { UserModel } from '../models/userModel';
   providedIn: 'root',
 })
 export class DashboardService {
-  private apiUrl='http://localhost:3000/api/admin'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/admin'
   constructor(private http:HttpClient){}
   getStatistics(){
     return this.http.get<StatisticsModel>(`${this.apiUrl}/statistics`)

@@ -6,7 +6,7 @@ import { CategoryModel } from '../models/categoryModel';
   providedIn: 'root',
 })
 export class Category {
-  private apiUrl='http://localhost:3000/api/categories'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/categories'
   constructor(private http:HttpClient){}
   getCategories(){
     return this.http.get<CategoryModel[]>(this.apiUrl)

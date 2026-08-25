@@ -6,7 +6,7 @@ import { CartModel } from '../models/cartModel';
   providedIn: 'root',
 })
 export class CartService {
-  private apiUrl='http://localhost:3000/api/cart'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/cart'
   constructor(private http:HttpClient){}
   showMyCart(){
     return this.http.get<CartModel>(this.apiUrl)

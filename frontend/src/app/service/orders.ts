@@ -7,7 +7,7 @@ import { AdminOrderModel } from '../models/adminOrdersModel';
   providedIn: 'root',
 })
 export class Orders {
-  private apiUrl='http://localhost:3000/api/orders'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/orders'
   constructor(private http:HttpClient){}
   getMyOrders(){
     return this.http.get<OrderModel[]>(`${this.apiUrl}/myorders`)

@@ -28,5 +28,6 @@ app.use("/assets", express.static("scr/assets"))
 connectdb()
 app.listen(process.env.PORT, () => {
     console.log(`server runinng on port ${process.env.PORT}`);
-
 })
+
+module.exports = app;

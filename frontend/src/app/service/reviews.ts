@@ -6,7 +6,7 @@ import { ReviewModel } from '../models/reviewModel';
   providedIn: 'root',
 })
 export class ReviewsService {
-  private apiUrl='http://localhost:3000/api/reviews'
+  private apiUrl='https://sun-optics-gey7wlhx1-kassem-diaa.vercel.app/api/reviews'
   constructor(private http:HttpClient){}
   getAllReviews(){
     return this.http.get<ReviewModel[]>(this.apiUrl)
